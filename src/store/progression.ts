@@ -65,6 +65,13 @@ export function suggestProgression(
 
   const base = { lastWeightKg: top, e1rmKg };
 
+  // Fixed kettlebells have no universal plate increment. Never invent a load
+  // that the user may not own, including percentage-based deload weights.
+  if (exercise.equipment === "kettlebell") {
+    return { ...base, e1rmKg: null, action: "hold", weightKg: top,
+      reasonKey: last.feel === "tough" ? "coach.kettlebell_tough" : "coach.kettlebell_manual" };
+  }
+
   // 1. Deload
   if (recent.length >= 2 && recent[0]!.feel === "tough" && recent[1]!.feel === "tough") {
     return {

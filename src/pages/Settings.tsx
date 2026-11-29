@@ -10,7 +10,7 @@ import { IconCheck, IconDownload, IconUpload } from "../ui/icons";
 import CycleSettingsSection from "../components/CycleSettingsSection";
 import ExerciseForm from "../components/ExerciseForm";
 
-const APP_VERSION = "2.0.0";
+import { APP_VERSION, FEEDBACK_EMAIL, feedbackMailto } from "../lib/appInfo";
 
 const ACCENTS: { key: AccentKey; color: string }[] = [
   { key: "green", color: "#16A97C" },
@@ -30,6 +30,7 @@ export default function Settings() {
   const restoreRef = useRef<HTMLInputElement>(null);
   const [importResult, setImportResult] = useState<ImportResult>(null);
   const [restorePending, setRestorePending] = useState<string | null>(null);
+  const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [exerciseFormFor, setExerciseFormFor] = useState<Exercise | null>(null);
   const [exerciseFormOpen, setExerciseFormOpen] = useState(false);
@@ -234,6 +235,24 @@ export default function Settings() {
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) handleLegacyFile(f); }} />
           <input ref={restoreRef} type="file" accept=".json,application/json" style={{ display: "none" }}
             onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) handleRestoreFile(f); }} />
+        </div>
+
+        <div>
+          <SectionLabel>{t("feedback.title")}</SectionLabel>
+          <Card>
+            <p style={{ fontSize: 13, color: "var(--text-2)" }}>{t("feedback.help")}</p>
+            <a className="btn btn-primary btn-block" href={feedbackMailto(
+              t("feedback.subject"), t("feedback.body", { version: APP_VERSION })
+            )}>{t("feedback.open_email")}</a>
+            <div style={{ marginTop: 12, overflowWrap: "anywhere", userSelect: "text", fontSize: 13 }}>{FEEDBACK_EMAIL}</div>
+            <Button block small variant="ghost" onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(FEEDBACK_EMAIL);
+                setCopyStatus("copied");
+              } catch { setCopyStatus("failed"); }
+            }}>{t("feedback.copy")}</Button>
+            {copyStatus && <div role="status" style={{ fontSize: 12, color: "var(--text-2)" }}>{t(`feedback.${copyStatus}`)}</div>}
+          </Card>
         </div>
 
         {/* App */}

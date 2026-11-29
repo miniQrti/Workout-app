@@ -20,7 +20,7 @@ import { MUSCLE_GROUPS, muscleGroupOf } from "./muscles";
 // warmup is bodyweight mobility that needs nothing but a bit of floor space.
 const WARMUP_OPENER: WarmupStep = {
   name: { en: "Light cardio", de: "Leichtes Cardio" },
-  detail: { en: "5 min — treadmill or bike to raise your heart rate", de: "5 Min. — Laufband oder Rad, um den Puls zu erhöhen" },
+  detail: { en: "5 min — march in place, walk, or use a bike to raise your heart rate", de: "5 Min. — auf der Stelle gehen, spazieren oder Rad fahren, um den Puls zu erhöhen" },
 };
 const COOLDOWN_OPENER: WarmupStep = {
   name: { en: "Zone 2 Cardio", de: "Zone-2-Cardio" },

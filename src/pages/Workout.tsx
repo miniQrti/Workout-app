@@ -520,13 +520,16 @@ export default function Workout({
   const swapOptions = useMemo(() => {
     if (!swapEx) return [];
     const current = getExercise(swapEx.exerciseId, state.settings);
-    const ranked = SUBSTITUTIONS[swapEx.exerciseId] ?? [];
+    const ranked = (SUBSTITUTIONS[swapEx.exerciseId] ?? []).filter((r) =>
+      current?.equipment !== "kettlebell" || getExercise(r.exerciseId, state.settings)?.equipment === "kettlebell"
+    );
     const rankedIds = new Set(ranked.map((r) => r.exerciseId));
     const sameGroup = current
       ? allExercises(state.settings).filter(
           (e) =>
             e.id !== swapEx.exerciseId &&
             !rankedIds.has(e.id) &&
+            (current.equipment !== "kettlebell" || e.equipment === "kettlebell") &&
             muscleGroupOf(e.primaryMuscle) === muscleGroupOf(current.primaryMuscle)
         )
       : [];

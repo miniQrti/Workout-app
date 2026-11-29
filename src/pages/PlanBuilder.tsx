@@ -71,6 +71,7 @@ export default function PlanBuilder({
   const [pickerDay, setPickerDay] = useState<number | null>(null);
   const [slotPicker, setSlotPicker] = useState<number | null>(null);
   const [filter, setFilter] = useState("");
+  const [equipmentFilter, setEquipmentFilter] = useState<"all" | "kettlebell">("all");
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [creatingExercise, setCreatingExercise] = useState(false);
 
@@ -146,10 +147,11 @@ export default function PlanBuilder({
         (e) =>
           muscleGroupOf(e.primaryMuscle) === group &&
           !chosen.has(e.id) &&
+          (equipmentFilter === "all" || e.equipment === equipmentFilter) &&
           (q === "" || e.name.toLowerCase().includes(q))
       ),
     })).filter((g) => g.items.length > 0);
-  }, [pickerDay, draft.days, filter, state.settings]);
+  }, [pickerDay, draft.days, filter, equipmentFilter, state.settings]);
 
   return (
     <div className="page" style={{ paddingBottom: "calc(20px + env(safe-area-inset-bottom))" }}>
@@ -195,6 +197,14 @@ export default function PlanBuilder({
           />
         </Card>
 
+        <SectionLabel>{t("builder.exercise_selection")}</SectionLabel>
+        <Card>
+          <Segmented<"all" | "kettlebell">
+            options={[{ value: "all", label: t("builder.all_equipment") }, { value: "kettlebell", label: t("builder.kettlebell_only") }]}
+            value={equipmentFilter} onChange={setEquipmentFilter} />
+          <p style={{ fontSize: 12, color: "var(--text-2)" }}>{t("builder.equipment_help")}</p>
+        </Card>
+
         {/* ── Days ────────────────────────────────────────────────────────── */}
         <SectionLabel>{t("builder.days")}</SectionLabel>
         {draft.days.map((day, dayIdx) => (
@@ -235,7 +245,7 @@ export default function PlanBuilder({
                 </div>
                 <Stepper label={t("builder.sets")} value={pe.sets} min={1} max={10}
                   onChange={(v) => patchExercise(dayIdx, exIdx, "sets", v)} />
-                <Stepper label={t("builder.reps")} value={pe.reps} min={1} max={60}
+                <Stepper label={t(getExercise(pe.exerciseId, state.settings)?.repType === "seconds" ? "customex.duration" : "builder.reps")} value={pe.reps} min={1} max={getExercise(pe.exerciseId, state.settings)?.repType === "seconds" ? 900 : 60}
                   onChange={(v) => patchExercise(dayIdx, exIdx, "reps", v)} />
                 <Stepper label={t("builder.rest")} value={pe.restSecs} min={0} max={240} step={15}
                   onChange={(v) => patchExercise(dayIdx, exIdx, "restSecs", v)} />
@@ -294,7 +304,10 @@ export default function PlanBuilder({
       {pickerDay !== null && (
         <Sheet onClose={() => setPickerDay(null)}>
           <div className="card-title" style={{ marginBottom: 10 }}>{t("builder.pick_exercise")}</div>
-          <Input placeholder={t("builder.search")} value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <Segmented<"all" | "kettlebell">
+            options={[{ value: "all", label: t("builder.all_equipment") }, { value: "kettlebell", label: t("builder.kettlebell_only") }]}
+            value={equipmentFilter} onChange={setEquipmentFilter} />
+          <Input style={{ marginTop: 8 }} placeholder={t("builder.search")} value={filter} onChange={(e) => setFilter(e.target.value)} />
           <Button block variant="ghost" small style={{ marginTop: 8 }} onClick={() => setCreatingExercise(true)}>
             + {t("customex.add")}
           </Button>
@@ -324,6 +337,7 @@ export default function PlanBuilder({
       {creatingExercise && (
         <ExerciseForm
           initial={null}
+          defaultEquipment={equipmentFilter === "kettlebell" ? "kettlebell" : "machine"}
           onClose={() => setCreatingExercise(false)}
           onSave={(exercise) => {
             dispatch({ type: "upsertExercise", exercise });

@@ -1,6 +1,9 @@
 import type { Exercise } from "../types";
 
+import { KETTLEBELL_EXERCISES } from "./kettlebells";
+
 export const EXERCISES: Record<string, Exercise> = {
+  ...KETTLEBELL_EXERCISES,
   "chest-press-machine": {
     "id": "chest-press-machine",
     "name": "Chest Press Machine",
