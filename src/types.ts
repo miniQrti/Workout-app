@@ -23,7 +23,7 @@ export type MuscleGroupId =
   | "chest" | "back" | "shoulders" | "arms" | "legs" | "core" | "cardio";
 
 export type Equipment =
-  | "machine" | "cable" | "dumbbell" | "barbell" | "smith" | "bodyweight";
+  | "machine" | "cable" | "dumbbell" | "barbell" | "smith" | "bodyweight" | "kettlebell";
 
 export interface Exercise {
   id: string;
@@ -189,7 +189,7 @@ export interface Settings {
 
 // ── Versioned backup file ─────────────────────────────────────────────────────
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface BackupFile {
   app: "ironlog";

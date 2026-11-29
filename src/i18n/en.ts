@@ -1,4 +1,19 @@
 export const en: Record<string, string> = {
+  "customex.equipment.kettlebell": "Kettlebell",
+  "builder.exercise_selection": "Exercise selection",
+  "builder.all_equipment": "All equipment",
+  "builder.kettlebell_only": "Kettlebell only",
+  "builder.equipment_help": "Choose Kettlebell only to build with kettlebell exercises. This filters new additions; exercises already in your plan stay unchanged.",
+  "coach.kettlebell_manual": "Use a bell you own. Keep this weight until the sets feel controlled, then choose your next bell manually.",
+  "coach.kettlebell_tough": "Choose a lighter bell you own or reduce the reps. The last weight is shown as a reference, not a required target.",
+  "feedback.title": "App feedback",
+  "feedback.help": "Found a bug or have an idea? Open a draft in your email app, write your feedback and tap Send there. Only the app version is prefilled; your workout data is not included.",
+  "feedback.subject": "IronLog feedback",
+  "feedback.body": "My feedback:\n\n\nSteps to reproduce (for bugs):\n\n\nIronLog version: {version}",
+  "feedback.open_email": "Send feedback by email",
+  "feedback.copy": "Copy email address",
+  "feedback.copied": "Email address copied.",
+  "feedback.failed": "Could not copy automatically. Select and copy the address above.",
   "locale": "en-US",
 
   // Common

@@ -1,6 +1,6 @@
 import type { Plan } from "../types";
 import { demoUrl } from "../data/exercises";
-import { resolveExerciseName } from "../data/exerciseResolver";
+import { getExercise, resolveExerciseName } from "../data/exerciseResolver";
 import { dayMuscleGroups } from "../data/mobility";
 import { useApp } from "../store/appState";
 import { localize, useLang } from "../i18n";
@@ -58,7 +58,7 @@ export default function PlanPreview({ plan, showDemoLinks = true }: { plan: Plan
                   </a>
                 )}
               </span>
-              <span>{pe.sets} × {pe.reps}</span>
+              <span>{pe.sets} × {pe.reps}{getExercise(pe.exerciseId, state.settings)?.repType === "seconds" ? " s" : ""}</span>
             </div>
           ))}
         </div>

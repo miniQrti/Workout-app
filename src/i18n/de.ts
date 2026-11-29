@@ -1,4 +1,19 @@
 export const de: Record<string, string> = {
+  "customex.equipment.kettlebell": "Kettlebell",
+  "builder.exercise_selection": "Übungsauswahl",
+  "builder.all_equipment": "Alle Geräte",
+  "builder.kettlebell_only": "Nur Kettlebell",
+  "builder.equipment_help": "Wähle Nur Kettlebell, um Kettlebell-Übungen hinzuzufügen. Der Filter gilt für neue Übungen; vorhandene bleiben unverändert.",
+  "coach.kettlebell_manual": "Nutze eine vorhandene Kugel. Gewicht beibehalten, bis alle Sätze kontrolliert sind; dann die nächste Kugel selbst wählen.",
+  "coach.kettlebell_tough": "Eine leichtere vorhandene Kugel wählen oder Wdh. reduzieren. Das letzte Gewicht ist nur eine Referenz, kein Pflichtziel.",
+  "feedback.title": "App-Feedback",
+  "feedback.help": "Fehler gefunden oder eine Idee? Öffne einen Entwurf in deiner E-Mail-App, schreibe dein Feedback und sende es dort. Nur die App-Version wird vorausgefüllt; Trainingsdaten werden nicht angehängt.",
+  "feedback.subject": "IronLog-Feedback",
+  "feedback.body": "Mein Feedback:\n\n\nSchritte zum Nachstellen (bei Fehlern):\n\n\nIronLog-Version: {version}",
+  "feedback.open_email": "Feedback per E-Mail senden",
+  "feedback.copy": "E-Mail-Adresse kopieren",
+  "feedback.copied": "E-Mail-Adresse kopiert.",
+  "feedback.failed": "Automatisches Kopieren fehlgeschlagen. Die Adresse oben markieren und kopieren.",
   "locale": "de-DE",
 
   // Common

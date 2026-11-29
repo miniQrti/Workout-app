@@ -1,6 +1,9 @@
 import type { Plan } from "../types";
 
+import { KETTLEBELL_PLANS } from "./kettlebells";
+
 export const PLANS: Record<string, Plan> = {
+  ...KETTLEBELL_PLANS,
   "beginner-3day": {
     "id": "beginner-3day",
     "name": "Planet Fitness Starter",

@@ -6,7 +6,7 @@ import { uuid } from "../lib/id";
 import { useLang } from "../i18n";
 import { Button, Input, Segmented, SectionLabel, Sheet, Stepper } from "../ui/kit";
 
-const EQUIPMENT: Equipment[] = ["machine", "cable", "dumbbell", "barbell", "smith", "bodyweight"];
+const EQUIPMENT: Equipment[] = ["machine", "cable", "dumbbell", "barbell", "smith", "bodyweight", "kettlebell"];
 type RepType = Exercise["repType"];
 
 /** Clickable chips for muscle ids, grouped by broad muscle group. */
@@ -55,10 +55,11 @@ function MuscleGrid({
  * picker's "+ Add custom exercise".
  */
 export default function ExerciseForm({
-  initial, onClose, onSave,
+  initial, onClose, onSave, defaultEquipment = "machine",
 }: {
   /** Existing exercise to edit, or null to create a new one. */
   initial: Exercise | null;
+  defaultEquipment?: Equipment;
   onClose: () => void;
   onSave: (exercise: Exercise) => void;
 }) {
@@ -70,7 +71,7 @@ export default function ExerciseForm({
   const [secondary, setSecondary] = useState<string[]>(
     initial ? initial.muscles.filter((m) => m !== initial.primaryMuscle) : []
   );
-  const [equipment, setEquipment] = useState<Equipment>(initial?.equipment ?? "machine");
+  const [equipment, setEquipment] = useState<Equipment>(initial?.equipment ?? defaultEquipment);
   const [repType, setRepType] = useState<RepType>(initial?.repType ?? "reps");
   const [sets, setSets] = useState(initial?.defaultSets ?? 3);
   const [reps, setReps] = useState(initial?.defaultReps ?? 12);
@@ -132,11 +133,10 @@ export default function ExerciseForm({
 
         {/* Equipment */}
         <div style={{ fontSize: 12, color: "var(--text-2)", margin: "12px 0 4px" }}>{t("customex.equipment")}</div>
-        <Segmented<Equipment>
-          options={EQUIPMENT.map((eq) => ({ value: eq, label: t(`customex.equipment.${eq}`) }))}
-          value={equipment}
-          onChange={setEquipment}
-        />
+        <select className="input" aria-label={t("customex.equipment")} value={equipment}
+          onChange={(e) => setEquipment(e.target.value as Equipment)}>
+          {EQUIPMENT.map((eq) => <option key={eq} value={eq}>{t(`customex.equipment.${eq}`)}</option>)}
+        </select>
 
         {/* Rep type */}
         <div style={{ fontSize: 12, color: "var(--text-2)", margin: "12px 0 4px" }}>{t("customex.rep_type")}</div>

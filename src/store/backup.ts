@@ -93,6 +93,8 @@ export function parseBackup(
   if (typeof raw.schemaVersion !== "number" || raw.schemaVersion > SCHEMA_VERSION) {
     throw new Error(`unsupported schema version ${String(raw.schemaVersion)}`);
   }
+  // v3 adds kettlebell equipment. v1/v2 need no field migration; their
+  // equipment values are still accepted by normalizeCustomExercises.
   // v1 logs have no plannedSets/repeatDay. asLog normalizes those optional
   // fields; selectors use the logged set count for v1 exercise entries.
 
@@ -237,7 +239,7 @@ export function normalizeCustomPlans(raw: unknown, settings: Settings): Plan[] {
   return out;
 }
 
-const EQUIPMENTS: Equipment[] = ["machine", "cable", "dumbbell", "barbell", "smith", "bodyweight"];
+const EQUIPMENTS: Equipment[] = ["machine", "cable", "dumbbell", "barbell", "smith", "bodyweight", "kettlebell"];
 
 /** Keep only structurally valid custom exercises from a (possibly hand-edited) backup. */
 export function normalizeCustomExercises(raw: unknown): Exercise[] {
