@@ -239,6 +239,9 @@ function ExerciseCard({
               → {displayWeight(suggestion.weightKg, unit)} {unit} · {t(suggestion.reasonKey, suggestion.reasonVars)}
             </button>
           )}
+          {suggestion && info?.equipment === "kettlebell" && (
+            <div style={{ fontSize: 12, color: "var(--text-2)" }}>{t("coach.kettlebell_target")}</div>
+          )}
           {override?.warning && (
             <div style={{ fontSize: 12, color: "var(--gold)" }}>⚠ {localize(override.warning, lang)}</div>
           )}

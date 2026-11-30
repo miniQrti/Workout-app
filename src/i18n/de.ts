@@ -4,8 +4,6 @@ export const de: Record<string, string> = {
   "builder.all_equipment": "Alle Geräte",
   "builder.kettlebell_only": "Nur Kettlebell",
   "builder.equipment_help": "Wähle Nur Kettlebell, um Kettlebell-Übungen hinzuzufügen. Der Filter gilt für neue Übungen; vorhandene bleiben unverändert.",
-  "coach.kettlebell_manual": "Nutze eine vorhandene Kugel. Gewicht beibehalten, bis alle Sätze kontrolliert sind; dann die nächste Kugel selbst wählen.",
-  "coach.kettlebell_tough": "Eine leichtere vorhandene Kugel wählen oder Wdh. reduzieren. Das letzte Gewicht ist nur eine Referenz, kein Pflichtziel.",
   "feedback.title": "App-Feedback",
   "feedback.help": "Fehler gefunden oder eine Idee? Öffne einen Entwurf in deiner E-Mail-App, schreibe dein Feedback und sende es dort. Nur die App-Version wird vorausgefüllt; Trainingsdaten werden nicht angehängt.",
   "feedback.subject": "IronLog-Feedback",
@@ -14,6 +12,7 @@ export const de: Record<string, string> = {
   "feedback.copy": "E-Mail-Adresse kopieren",
   "feedback.copied": "E-Mail-Adresse kopiert.",
   "feedback.failed": "Automatisches Kopieren fehlgeschlagen. Die Adresse oben markieren und kopieren.",
+  "coach.kettlebell_target": "Zielwert: Eine vorhandene Kettlebell bis maximal zu diesem Gewicht wählen und das tatsächliche Gewicht eintragen. Einen Deload nicht auf eine schwerere Kugel aufrunden.",
   "locale": "de-DE",
 
   // Common
