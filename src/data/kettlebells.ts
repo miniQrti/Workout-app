@@ -437,5 +437,168 @@ export const KETTLEBELL_PLANS: Record<string, Plan> = {
         ]
       }
     ]
+  },
+  "kettlebell-variety": {
+    "id": "kettlebell-variety",
+    "name": "Kettlebell Full-Body Variety",
+    "tagline": {
+      "en": "Intermediate · three distinct full-body workouts (A/B/C), 3×/week. One kettlebell at a time; choose a suitable weight for each move. One-sided reps/time are per side.",
+      "de": "Fortgeschritten · drei verschiedene Ganzkörpereinheiten (A/B/C), 3×/Woche. Jeweils eine Kettlebell; passendes Gewicht pro Übung wählen. Einseitige Wdh./Zeit gelten pro Seite."
+    },
+    "difficulty": "intermediate",
+    "daysPerWeek": 3,
+    "estimatedMins": 45,
+    "goal": "strength",
+    "schedule": {
+      "cycleLength": 7,
+      "rotation": [
+        {
+          "type": "workout",
+          "dayId": "a"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "workout",
+          "dayId": "b"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "workout",
+          "dayId": "c"
+        },
+        {
+          "type": "rest"
+        },
+        {
+          "type": "rest"
+        }
+      ]
+    },
+    "days": [
+      {
+        "id": "a",
+        "name": {
+          "en": "A · Squat & Press",
+          "de": "A · Kniebeuge & Drücken"
+        },
+        "warmup": [],
+        "exercises": [
+          {
+            "exerciseId": "kb-goblet-squat",
+            "sets": 3,
+            "reps": 10,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-floor-press",
+            "sets": 3,
+            "reps": 10,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-row",
+            "sets": 3,
+            "reps": 10,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-romanian-deadlift",
+            "sets": 3,
+            "reps": 10,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-suitcase-hold",
+            "sets": 3,
+            "reps": 30,
+            "restSecs": 60
+          }
+        ]
+      },
+      {
+        "id": "b",
+        "name": {
+          "en": "B · Hinge & Overhead",
+          "de": "B · Hüftbeuge & Überkopf"
+        },
+        "warmup": [],
+        "exercises": [
+          {
+            "exerciseId": "kb-swing",
+            "sets": 3,
+            "reps": 10,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-overhead-press",
+            "sets": 3,
+            "reps": 8,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-row",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-reverse-lunge",
+            "sets": 3,
+            "reps": 8,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-suitcase-hold",
+            "sets": 3,
+            "reps": 30,
+            "restSecs": 60
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "name": {
+          "en": "C · Controlled Full Body",
+          "de": "C · Kontrollierter Ganzkörper"
+        },
+        "warmup": [],
+        "exercises": [
+          {
+            "exerciseId": "kb-deadlift",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-goblet-squat",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-floor-press",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-row",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 90
+          },
+          {
+            "exerciseId": "kb-curl",
+            "sets": 3,
+            "reps": 12,
+            "restSecs": 60
+          }
+        ]
+      }
+    ]
   }
 };

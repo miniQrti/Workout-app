@@ -11,12 +11,12 @@ import { buildExerciseIndex } from "../store/selectors";
 import { makeLog } from "../store/testUtils";
 
 describe("kettlebell programs", () => {
-  it("offers two valid A/B programs with only known kettlebell exercises", () => {
-    expect(Object.keys(KETTLEBELL_PLANS)).toHaveLength(2);
+  it("offers three valid programs with only known kettlebell exercises", () => {
+    expect(Object.keys(KETTLEBELL_PLANS)).toHaveLength(3);
     for (const plan of Object.values(KETTLEBELL_PLANS)) {
       expect(PLANS[plan.id]).toBe(plan);
       expect(validatePlan(plan)).toEqual([]);
-      expect(plan.days).toHaveLength(2);
+      expect(plan.days).toHaveLength(plan.id === "kettlebell-variety" ? 3 : 2);
       expect(plan.schedule.rotation.filter(s => s.type === "workout")).toHaveLength(plan.daysPerWeek);
       for (const day of plan.days) for (const pe of day.exercises) {
         expect(EXERCISES[pe.exerciseId]?.equipment).toBe("kettlebell");
@@ -52,14 +52,14 @@ describe("kettlebell programs", () => {
     expect(parseBackup(JSON.stringify(backup), defaultSettings()).settings.activePlanId).toBe(defaultSettings().activePlanId);
   });
 
-  it.each(["kg", "lb"] as const)("never invents kettlebell increments or deload weights in %s", (unit) => {
-    const ex = EXERCISES["kb-goblet-squat"]!;
-    for (const feel of ["easy", "good", "hard", "tough"] as const) {
-      const logs = [10, 5].map(days => makeLog(days, [{ exId: ex.id, feel, sets: [[16, 10]] }]));
-      const s = suggestProgression(buildExerciseIndex(logs), ex, 10, unit)!;
-      expect(s.weightKg).toBe(16);
-      expect(s.action).toBe("hold");
-      expect(s.e1rmKg).toBeNull();
+  it.each(["kg", "lb"] as const)("uses standard progression for every kettlebell exercise in %s", (unit) => {
+    for (const ex of Object.values(KETTLEBELL_EXERCISES)) {
+      for (const feel of ["easy", "good", "hard", "tough"] as const) {
+        const logs = [10, 5].map(days => makeLog(days, [{ exId: ex.id, feel, sets: [[16, ex.defaultReps]] }]));
+        const index = buildExerciseIndex(logs);
+        const standard = suggestProgression(index, { ...ex, equipment: "dumbbell" }, ex.defaultReps, unit)!;
+        expect(suggestProgression(index, ex, ex.defaultReps, unit)).toEqual({ ...standard, e1rmKg: null });
+      }
     }
   });
 });
