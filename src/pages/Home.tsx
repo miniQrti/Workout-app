@@ -1,3 +1,4 @@
+import ProfileSection from "../components/ProfileSection";
 import { useMemo, useState } from "react";
 import { useApp } from "../store/appState";
 import { getPlan } from "../data/planResolver";
@@ -173,6 +174,8 @@ export default function Home({
           </div>
           <div style={{ fontSize: 24, fontWeight: 800 }}>{t(greetingKey())}</div>
         </div>
+
+        <ProfileSection reminder />
 
         {/* Resume banner */}
         {session && (
