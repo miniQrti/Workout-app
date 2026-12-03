@@ -1,3 +1,5 @@
+import type { PersonalProfile, KettlebellEntry, CalorieEstimate } from "./store/profile";
+
 // ── Core data model ───────────────────────────────────────────────────────────
 //
 // Canonical rules:
@@ -108,6 +110,7 @@ export interface WorkoutLog {
   startedAt: string;
   completedAt: string;
   durationSecs: number;
+  calorieEstimate?: CalorieEstimate;
   /** True when the user explicitly saved the session before all planned sets were complete. */
   completedEarly?: boolean;
   /** Which planned day should follow this session, when chosen on early finish. */
@@ -161,6 +164,8 @@ export interface CycleSettings {
 }
 
 export interface Settings {
+  profile?: PersonalProfile;
+  kettlebellInventory?: KettlebellEntry[];
   unit: Unit;
   theme: ThemeSetting;
   accent: AccentKey;
