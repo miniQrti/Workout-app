@@ -1,3 +1,4 @@
+import ProfileSection from "../components/ProfileSection";
 import { useRef, useState } from "react";
 import { useApp, wipeAllData, defaultSettings } from "../store/appState";
 import { makeBackup, parseBackup, exportCSV, shareOrDownload } from "../store/backup";
@@ -162,6 +163,8 @@ export default function Settings() {
             />
           </div>
         </div>
+
+        <ProfileSection />
 
         {/* My exercises (user-authored) */}
         <div>
