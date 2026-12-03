@@ -1,3 +1,4 @@
+import KettlebellInventorySection from "../components/KettlebellInventorySection";
 import ProfileSection from "../components/ProfileSection";
 import { useRef, useState } from "react";
 import { useApp, wipeAllData, defaultSettings } from "../store/appState";
@@ -165,6 +166,7 @@ export default function Settings() {
         </div>
 
         <ProfileSection />
+        <KettlebellInventorySection />
 
         {/* My exercises (user-authored) */}
         <div>
