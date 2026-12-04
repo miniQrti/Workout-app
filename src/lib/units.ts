@@ -55,3 +55,8 @@ export function formatCompact(n: number): string {
   if (n >= 10000) return `${(Math.round(n / 100) / 10).toFixed(1)}k`;
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
+
+/** Display custom loads without snapping them to a plate increment. */
+export function displayInventoryWeight(kg: number, unit: Unit): number {
+  return Number(fromKg(kg, unit).toPrecision(10));
+}

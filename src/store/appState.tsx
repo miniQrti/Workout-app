@@ -12,6 +12,7 @@ import {
   loadAll, saveLogs, saveSession, saveSettings, clearSession, clearAllData,
   requestPersistentStorage,
 } from "./db";
+import { normalizeInventory, normalizeProfile } from "./profile";
 import { migrateLegacyLocalStorage } from "./legacy";
 import { buildExerciseIndex, type ExerciseIndex } from "./selectors";
 import { defaultCycleSettings, normalizeCycleSettings, withPeriodStart } from "./cycle";
@@ -280,7 +281,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       // Merge over defaults so installs from before a field existed gain it
       // (e.g. `cycle`); then normalize the cycle object defensively.
       let settings: Settings = data.settings
-        ? { ...defaultSettings(), ...data.settings, cycle: normalizeCycleSettings(data.settings.cycle) }
+        ? {
+            ...defaultSettings(),
+            ...data.settings,
+            cycle: normalizeCycleSettings(data.settings.cycle),
+            profile: normalizeProfile(data.settings.profile),
+            kettlebellInventory: normalizeInventory(data.settings.kettlebellInventory),
+          }
         : defaultSettings();
       let logs = data.logs ?? [];
 

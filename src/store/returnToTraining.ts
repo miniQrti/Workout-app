@@ -59,11 +59,13 @@ function snapDownKg(kg: number, unit: Unit): number {
 export function applyReturnAdjustment(
   suggestion: Suggestion | null,
   adjustment: ReturnAdjustment | null,
-  unit: Unit
+  unit: Unit,
+  snapToUnit = true
 ): Suggestion | null {
   if (!suggestion || !adjustment) return suggestion;
 
-  const cappedWeight = snapDownKg(suggestion.lastWeightKg * adjustment.factor, unit);
+  const cap = suggestion.lastWeightKg * adjustment.factor;
+  const cappedWeight = snapToUnit ? snapDownKg(cap, unit) : cap;
   if (suggestion.weightKg <= cappedWeight) return suggestion;
 
   return {

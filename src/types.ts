@@ -34,6 +34,8 @@ export interface Exercise {
   primaryMuscle: string;
   muscles: string[];
   equipment: Equipment;
+  /** Simultaneous matching bells. Kettlebell loads are recorded per bell. */
+  kettlebellQuantity?: 2;
   /** "reps" = weight × reps; "seconds" = timed hold (weight optional). */
   repType: "reps" | "seconds";
   defaultSets: number;

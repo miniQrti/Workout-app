@@ -37,7 +37,8 @@ export function suggestProgression(
   index: ExerciseIndex,
   exercise: Exercise,
   targetReps: number,
-  unit: Unit
+  unit: Unit,
+  snapToUnit = true
 ): Suggestion | null {
   const sessions = index.get(exercise.id);
   if (!sessions || sessions.length === 0) return null;
@@ -63,6 +64,7 @@ export function suggestProgression(
   );
   const e1rmKg = exercise.equipment === "kettlebell" ? null : epley1RMKg(top, topSet.reps);
 
+  const target = (kg: number) => snapToUnit ? snapKg(kg, unit) : kg;
   const base = { lastWeightKg: top, e1rmKg };
 
   // 1. Deload
@@ -70,7 +72,7 @@ export function suggestProgression(
     return {
       ...base,
       action: "deload",
-      weightKg: snapKg(top * DELOAD_FACTOR, unit),
+      weightKg: target(top * DELOAD_FACTOR),
       reasonKey: "coach.deload",
     };
   }
@@ -106,14 +108,14 @@ export function suggestProgression(
       return {
         ...base,
         action: "increase",
-        weightKg: snapKg(top + Math.min(jumpKg(rule, "easy", unit), cap), unit),
+        weightKg: target(top + Math.min(jumpKg(rule, "easy", unit), cap)),
         reasonKey: "coach.increase_easy",
       };
     case "tough":
       return {
         ...base,
         action: "decrease",
-        weightKg: snapKg(Math.max(top - jumpKg(rule, "good", unit), 0), unit),
+        weightKg: target(Math.max(top - jumpKg(rule, "good", unit), 0)),
         reasonKey: "coach.decrease_tough",
       };
     case "hard":
@@ -122,14 +124,14 @@ export function suggestProgression(
       return {
         ...base,
         action: "increase",
-        weightKg: snapKg(top + Math.min(jumpKg(rule, "good", unit), cap), unit),
+        weightKg: target(top + Math.min(jumpKg(rule, "good", unit), cap)),
         reasonKey: "coach.increase_good",
       };
     default:
       return {
         ...base,
         action: "increase",
-        weightKg: snapKg(top + Math.min(jumpKg(rule, "good", unit), cap), unit),
+        weightKg: target(top + Math.min(jumpKg(rule, "good", unit), cap)),
         reasonKey: "coach.increase_done",
       };
   }

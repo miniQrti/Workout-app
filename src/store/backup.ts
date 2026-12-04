@@ -6,6 +6,7 @@ import { SCHEMA_VERSION } from "../types";
 import { displayWeight } from "../lib/units";
 import { parseDate } from "../lib/dates";
 import { resolveExerciseName } from "../data/exerciseResolver";
+import { normalizeCalorieEstimate, normalizeInventory, normalizeProfile } from "./profile";
 import { normalizeCycleSettings } from "./cycle";
 import { getPlan, normalizePlan, validatePlan } from "../data/planResolver";
 import { PLANS } from "../data/plans";
@@ -65,7 +66,9 @@ function asLog(raw: unknown): WorkoutLog | null {
     });
   }
 
+  const calorieEstimate = normalizeCalorieEstimate(r.calorieEstimate);
   return {
+    ...(calorieEstimate ? { calorieEstimate } : {}),
     id: r.id,
     planId: typeof r.planId === "string" ? r.planId : "unknown",
     dayId: typeof r.dayId === "string" ? r.dayId : "unknown",
@@ -119,6 +122,8 @@ export function parseBackup(
     },
     cycle: normalizeCycleSettings(source.cycle),
     customExercises,
+    profile: normalizeProfile(source.profile),
+    kettlebellInventory: normalizeInventory(source.kettlebellInventory),
   };
 
   settings.customPlans = normalizeCustomPlans(source.customPlans, settings);
@@ -267,6 +272,7 @@ export function normalizeCustomExercises(raw: unknown): Exercise[] {
       primaryMuscle: r.primaryMuscle,
       muscles: muscles.includes(r.primaryMuscle) ? muscles : [r.primaryMuscle, ...muscles],
       equipment,
+      ...(equipment === "kettlebell" && r.kettlebellQuantity === 2 ? { kettlebellQuantity: 2 } : {}),
       repType,
       defaultSets: Math.max(1, Math.round(num(r.defaultSets, 3))),
       defaultReps: Math.max(1, Math.round(num(r.defaultReps, 12))),

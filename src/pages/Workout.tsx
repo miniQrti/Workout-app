@@ -6,13 +6,12 @@ import { allExercises, getExercise, isCustomExercise, resolveExerciseName } from
 import { SUBSTITUTIONS, EXERCISE_OVERRIDES } from "../data/coach";
 import { dayMuscleGroups, generateCooldown, generateWarmup } from "../data/mobility";
 import { muscleGroupOf, muscleLabel } from "../data/muscles";
-import { suggestProgression } from "../store/progression";
-import { applyCycleTone, currentTone } from "../store/cycle";
-import { applyReturnAdjustment, returnAdjustment } from "../store/returnToTraining";
+import { workoutCoaching } from "../store/workoutCoaching";
+import { returnAdjustment } from "../store/returnToTraining";
 import { lastEntry } from "../store/selectors";
 import { workoutCompletion } from "../store/workoutCompletion";
 import type { DraftExercise, Feel, SetLog, WarmupStep, WorkoutLog } from "../types";
-import { displayWeight, parseWeightInput } from "../lib/units";
+import { displayWeight, displayInventoryWeight, parseWeightInput } from "../lib/units";
 import { formatDuration, parseDate } from "../lib/dates";
 import { uuid } from "../lib/id";
 import { localize, useLang } from "../i18n";
@@ -21,18 +20,22 @@ import { IconCheck, IconChevronDown, IconChevronUp, IconSwap, IconX } from "../u
 
 // ── Inputs that keep local text while dispatching parsed values ───────────────
 
+function shownWorkoutWeight(kg: number, unit: "kg" | "lb", exact: boolean): number {
+  return (exact ? displayInventoryWeight : displayWeight)(kg, unit);
+}
+
 function WeightInput({
-  kg, unit, label, onChange,
-}: { kg: number | null; unit: "kg" | "lb"; label: string; onChange: (kg: number | null) => void }) {
-  const [text, setText] = useState(kg !== null ? String(displayWeight(kg, unit)) : "");
+  kg, unit, label, onChange, exact,
+}: { kg: number | null; unit: "kg" | "lb"; exact: boolean; label: string; onChange: (kg: number | null) => void }) {
+  const [text, setText] = useState(kg !== null ? String(shownWorkoutWeight(kg, unit, exact)) : "");
   const lastKg = useRef(kg);
 
   useEffect(() => {
     if (kg !== lastKg.current) {
       lastKg.current = kg;
-      setText(kg !== null ? String(displayWeight(kg, unit)) : "");
+      setText(kg !== null ? String(shownWorkoutWeight(kg, unit, exact)) : "");
     }
-  }, [kg, unit]);
+  }, [kg, unit, exact]);
 
   return (
     <Input
@@ -180,17 +183,10 @@ function ExerciseCard({
   );
 
   const prev = useMemo(() => lastEntry(index, ex.exerciseId), [index, ex.exerciseId]);
-  const suggestion = useMemo(
-    () => applyReturnAdjustment(
-      applyCycleTone(
-        info ? suggestProgression(index, info, ex.targetReps, unit) : null,
-        currentTone(state.settings.cycle)
-      ),
-      returnPlan,
-      unit
-    ),
-    [index, info, ex.targetReps, unit, state.settings.cycle, returnPlan]
+  const { suggestion, unavailable, repTarget } = workoutCoaching(
+    index, info, ex.targetReps, state.settings, returnPlan
   );
+  const restricted = info?.equipment === "kettlebell" && Boolean(state.settings.kettlebellInventory?.length);
   const override = EXERCISE_OVERRIDES[ex.exerciseId];
   const note = state.settings.machineNotes[ex.exerciseId] ?? "";
   const doneCount = ex.sets.filter((s) => s.completed).length;
@@ -200,9 +196,11 @@ function ExerciseCard({
   function fillSuggestion() {
     if (!suggestion) return;
     ex.sets.forEach((s, si) => {
-      if (s.weightKg === null && !s.completed) {
-        dispatch({ type: "updateSet", exIdx, setIdx: si, patch: { weightKg: suggestion.weightKg } });
-      }
+      if (s.completed || (s.weightKg !== null && s.weightKg !== suggestion.weightKg)) return;
+      dispatch({
+        type: "updateSet", exIdx, setIdx: si,
+        patch: { weightKg: suggestion.weightKg, ...(repTarget && s.reps === null ? { reps: repTarget } : {}) },
+      });
     });
   }
 
@@ -236,10 +234,12 @@ function ExerciseCard({
               border: "none", borderRadius: 10, padding: "9px 12px",
               fontSize: 13, fontWeight: 600, cursor: "pointer", textAlign: "left",
             }}>
-              → {displayWeight(suggestion.weightKg, unit)} {unit} · {t(suggestion.reasonKey, suggestion.reasonVars)}
+              → {shownWorkoutWeight(suggestion.weightKg, unit, restricted)} {unit} · {t(suggestion.reasonKey, suggestion.reasonVars)}
             </button>
           )}
-          {suggestion && info?.equipment === "kettlebell" && (
+          {unavailable && <div role="status">{t("inventory.unavailable")}</div>}
+          {info?.kettlebellQuantity === 2 && <div>{t("inventory.per_bell")}</div>}
+          {suggestion && info?.equipment === "kettlebell" && !restricted && (
             <div style={{ fontSize: 12, color: "var(--text-2)" }}>{t("coach.kettlebell_target")}</div>
           )}
           {override?.warning && (
@@ -268,6 +268,7 @@ function ExerciseCard({
                   <WeightInput
                     kg={set.weightKg}
                     unit={unit}
+                    exact={restricted}
                     label={t("workout.set_weight_label", { exercise: resolveExerciseName(ex.exerciseId, state.settings), set: si + 1, unit })}
                     onChange={(weightKg) => dispatch({ type: "updateSet", exIdx, setIdx: si, patch: { weightKg } })}
                   />
@@ -539,7 +540,12 @@ export default function Workout({
     return [
       ...ranked.map((r) => ({ id: r.exerciseId, reason: localize(r.reason, lang) })),
       ...sameGroup.map((e) => ({ id: e.id, reason: "" })),
-    ];
+    ].filter(({ id }) => {
+      const exercise = getExercise(id, state.settings);
+      const inventory = state.settings.kettlebellInventory;
+      return exercise?.equipment !== "kettlebell" || !inventory?.length ||
+        inventory.some((entry) => entry.quantity >= (exercise.kettlebellQuantity ?? 1));
+    });
   }, [swapEx, lang, state.settings]);
 
   return (
