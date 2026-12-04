@@ -1,3 +1,4 @@
+import { workoutCalorieEstimate } from "./store/profile";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import { useApp } from "./store/appState";
@@ -43,6 +44,7 @@ function SummaryModal({ summary, onClose }: { summary: Summary; onClose: () => v
     { value: formatDuration(log.durationSecs), label: t("summary.duration") },
     { value: String(log.exercises.filter((ex) => ex.sets.some((set) => set.completed)).length), label: t("summary.exercises") },
     { value: String(setsDone), label: t("summary.sets") },
+    ...(log.calorieEstimate ? [{ value: `~${log.calorieEstimate.activeKcal} kcal`, label: t("summary.active_calories") }] : []),
     { value: tonnage > 0 ? `${formatCompact(fromKg(tonnage, unit))} ${unit}` : "—", label: t("summary.volume") },
   ];
 
@@ -225,6 +227,8 @@ export default function App() {
   }, [state.settings, state.logs, lang, dispatch]);
 
   const finishWorkout = useCallback((log: WorkoutLog) => {
+    const estimate = workoutCalorieEstimate(log, state.settings.profile);
+    if (estimate) log = { ...log, calorieEstimate: estimate };
     const nextDayIdx = nextDayIndexAfter(log, state.settings);
 
     const newPRs = detectNewPRs(index, log);

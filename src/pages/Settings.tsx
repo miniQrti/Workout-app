@@ -1,3 +1,5 @@
+import KettlebellInventorySection from "../components/KettlebellInventorySection";
+import ProfileSection from "../components/ProfileSection";
 import { useRef, useState } from "react";
 import { useApp, wipeAllData, defaultSettings } from "../store/appState";
 import { makeBackup, parseBackup, exportCSV, shareOrDownload } from "../store/backup";
@@ -29,6 +31,7 @@ export default function Settings() {
   const legacyRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLInputElement>(null);
   const [importResult, setImportResult] = useState<ImportResult>(null);
+  const [dataRevision, setDataRevision] = useState(0);
   const [restorePending, setRestorePending] = useState<string | null>(null);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
@@ -79,6 +82,7 @@ export default function Settings() {
     try {
       const { settings, logs } = parseBackup(restorePending, defaultSettings());
       dispatch({ type: "restore", settings, logs });
+      setDataRevision((revision) => revision + 1);
       setImportResult({ added: logs.length, skipped: 0 });
     } catch {
       setImportResult("error");
@@ -89,6 +93,7 @@ export default function Settings() {
   async function handleReset() {
     await wipeAllData();
     dispatch({ type: "resetAll" });
+    setDataRevision((revision) => revision + 1);
     setResetOpen(false);
   }
 
@@ -162,6 +167,9 @@ export default function Settings() {
             />
           </div>
         </div>
+
+        <ProfileSection key={`${dataRevision}:${s.unit}`} />
+        <KettlebellInventorySection key={`${dataRevision}:${s.unit}`} />
 
         {/* My exercises (user-authored) */}
         <div>

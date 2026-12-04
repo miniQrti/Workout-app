@@ -72,6 +72,7 @@ export default function ExerciseForm({
     initial ? initial.muscles.filter((m) => m !== initial.primaryMuscle) : []
   );
   const [equipment, setEquipment] = useState<Equipment>(initial?.equipment ?? defaultEquipment);
+  const [doubleBell, setDoubleBell] = useState(initial?.kettlebellQuantity === 2);
   const [repType, setRepType] = useState<RepType>(initial?.repType ?? "reps");
   const [sets, setSets] = useState(initial?.defaultSets ?? 3);
   const [reps, setReps] = useState(initial?.defaultReps ?? 12);
@@ -87,12 +88,13 @@ export default function ExerciseForm({
     primaryMuscle: primary,
     muscles: [primary, ...secondary.filter((m) => m !== primary)].filter(Boolean),
     equipment,
+    ...(equipment === "kettlebell" && doubleBell ? { kettlebellQuantity: 2 } : {}),
     repType,
     defaultSets: sets,
     defaultReps: reps,
     restSecs: rest,
     ...(tip.trim() ? { tip: { en: tip.trim() } } : {}),
-  }), [id, name, primary, secondary, equipment, repType, sets, reps, rest, tip]);
+  }), [id, name, primary, secondary, equipment, doubleBell, repType, sets, reps, rest, tip]);
 
   const errors = useMemo(() => validateExercise(exercise), [exercise]);
 
@@ -137,6 +139,13 @@ export default function ExerciseForm({
           onChange={(e) => setEquipment(e.target.value as Equipment)}>
           {EQUIPMENT.map((eq) => <option key={eq} value={eq}>{t(`customex.equipment.${eq}`)}</option>)}
         </select>
+
+        {equipment === "kettlebell" && (
+          <label className="row">
+            <input type="checkbox" checked={doubleBell} onChange={(e) => setDoubleBell(e.target.checked)} />
+            {t("inventory.double_exercise")}
+          </label>
+        )}
 
         {/* Rep type */}
         <div style={{ fontSize: 12, color: "var(--text-2)", margin: "12px 0 4px" }}>{t("customex.rep_type")}</div>

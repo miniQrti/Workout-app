@@ -1,16 +1,18 @@
+import ProfileSection from "../components/ProfileSection";
 import { useMemo, useState } from "react";
 import { useApp } from "../store/appState";
 import { getPlan } from "../data/planResolver";
 import { getExercise, resolveExerciseName } from "../data/exerciseResolver";
-import { suggestProgression } from "../store/progression";
+import { workoutCoaching } from "../store/workoutCoaching";
+import { preferredExercisesForDay } from "../store/exercisePreferences";
 import { getPR } from "../store/selectors";
 import { consistencyStats, thisWeekWorkouts } from "../store/analytics";
 import { needsRecovery, slotForDate, trainedOn, weekOverview, type WeekDayOverview } from "../store/schedule";
-import { applyCycleTone, currentTone, isPeriodDay } from "../store/cycle";
-import { applyReturnAdjustment, returnAdjustment } from "../store/returnToTraining";
+import { isPeriodDay } from "../store/cycle";
+import { returnAdjustment } from "../store/returnToTraining";
 import CycleCard from "../components/CycleCard";
 import { localize, localeOf, useLang } from "../i18n";
-import { displayWeight } from "../lib/units";
+import { displayWeight, displayInventoryWeight } from "../lib/units";
 import { parseDate } from "../lib/dates";
 import { Button, Card, Chip, Sheet, StatCard, StatRow, EmptyState } from "../ui/kit";
 import { IconCheck, IconFlame } from "../ui/icons";
@@ -105,28 +107,23 @@ export default function Home({
   const returnPlan = useMemo(() => returnAdjustment(logs, plan), [logs, plan]);
 
   const coach = useMemo(() => {
-    if (!day) return [];
-    const tone = currentTone(settings.cycle);
-    return day.exercises.map((pe) => {
-      const ex = getExercise(pe.exerciseId, settings);
-      // Soften the suggestion for the cycle phase before deriving PR-attempt,
-      // so a downgraded "increase" no longer shows the PR chip.
-      const suggestion = applyReturnAdjustment(
-        ex ? applyCycleTone(suggestProgression(index, ex, pe.reps, unit), tone) : null,
-        returnPlan,
-        unit
-      );
-      const pr = getPR(index, pe.exerciseId);
+    if (!day || !plan) return [];
+    const preferred = preferredExercisesForDay(plan.id, day, logs, settings);
+    return day.exercises.map((pe, slot) => {
+      const exerciseId = preferred[slot] ?? pe.exerciseId;
+      const ex = getExercise(exerciseId, settings);
+      const { suggestion, unavailable } = workoutCoaching(index, ex, pe.reps, settings, returnPlan);
+      const pr = getPR(index, exerciseId);
       return {
-        exerciseId: pe.exerciseId,
-        name: resolveExerciseName(pe.exerciseId, settings),
-        sets: pe.sets,
-        reps: pe.reps,
+        slot,
+        name: resolveExerciseName(exerciseId, settings),
         suggestion,
+        unavailable,
+        restricted: ex?.equipment === "kettlebell" && Boolean(settings.kettlebellInventory?.length),
         isPRAttempt: !!(suggestion && pr && suggestion.weightKg > pr.weightKg && suggestion.action === "increase"),
       };
     });
-  }, [day, index, unit, settings.cycle, settings.customExercises, returnPlan]);
+  }, [day, plan, index, logs, settings, returnPlan]);
 
   const stats = useMemo(() => consistencyStats(logs), [logs]);
   const weekCount = useMemo(() => thisWeekWorkouts(logs), [logs]);
@@ -173,6 +170,8 @@ export default function Home({
           </div>
           <div style={{ fontSize: 24, fontWeight: 800 }}>{t(greetingKey())}</div>
         </div>
+
+        {!session && <ProfileSection reminder />}
 
         {/* Resume banner */}
         {session && (
@@ -303,19 +302,19 @@ export default function Home({
           <Card title={t("home.coach")}>
             <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
               {coach.map((c) => (
-                <div key={c.exerciseId} className="row" style={{ fontSize: 13, alignItems: "flex-start" }}>
+                <div key={c.slot} className="row" style={{ fontSize: 13, alignItems: "flex-start" }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600 }}>{c.name}</div>
                     <div style={{ fontSize: 12, color: "var(--text-2)" }}>
                       {c.suggestion
                         ? t(c.suggestion.reasonKey, c.suggestion.reasonVars)
-                        : t("home.no_history")}
+                        : t(c.unavailable ? "inventory.unavailable" : "home.no_history")}
                     </div>
                   </div>
                   {c.suggestion && (
                     <div style={{ textAlign: "right", flexShrink: 0 }}>
                       <span style={{ fontWeight: 700, color: arrowColor[c.suggestion.action] }}>
-                        {arrow[c.suggestion.action]} {displayWeight(c.suggestion.weightKg, unit)} {unit}
+                        {arrow[c.suggestion.action]} {(c.restricted ? displayInventoryWeight : displayWeight)(c.suggestion.weightKg, unit)} {unit}
                       </span>
                       {c.isPRAttempt && <div><Chip tone="gold">{t("coach.pr_attempt")}</Chip></div>}
                     </div>

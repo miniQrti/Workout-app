@@ -8,6 +8,7 @@ import { applyReturnAdjustment, returnAdjustment } from "./returnToTraining";
 import { buildExerciseIndex } from "./selectors";
 import { nextDayIndexAfter } from "./session";
 import { makeLog } from "./testUtils";
+import { workoutCoaching } from "./workoutCoaching";
 
 const ex = EXERCISES["kb-goblet-squat"]!;
 describe("kettlebell coaching integration", () => {
@@ -60,6 +61,55 @@ describe("kettlebell coaching integration", () => {
       const log = makeLog(0, [], { planId: plan.id, dayId: day.id });
       expect(nextDayIndexAfter(log, defaultSettings())).toBe((i + 1) % 3);
       expect(nextDayIndexAfter({ ...log, repeatDay: true, completedEarly: true }, defaultSettings())).toBe(i);
+    }
+  });
+});
+
+describe("inventory-aware workout recommendations", () => {
+  const settings = {
+    ...defaultSettings(), unit: "kg" as const,
+    kettlebellInventory: [{ weightKg: 12.1, quantity: 2 }, { weightKg: 16, quantity: 1 }, { weightKg: 28, quantity: 2 }],
+  };
+  const log = makeLog(1, [{ exId: ex.id, feel: "easy", sets: [[16, 10], [16, 10]] }]);
+  const index = buildExerciseIndex([log]);
+
+  it("progresses reps when the next weight is unavailable, with a bounded rep target", () => {
+    const result = workoutCoaching(index, ex, 10, settings, null);
+    expect(result.suggestion?.weightKg).toBe(16);
+    expect(result.repTarget).toBe(11);
+    const capped = makeLog(1, [{ exId: ex.id, feel: "easy", sets: [[16, 13]] }]);
+    expect(workoutCoaching(buildExerciseIndex([capped]), ex, 10, settings, null).repTarget).toBeUndefined();
+  });
+
+  it("requires matching pairs without rounding up or filling an unsuitable weight", () => {
+    const pair = { ...ex, kettlebellQuantity: 2 as const };
+    expect(workoutCoaching(index, pair, 10, settings, null).suggestion?.weightKg).toBe(12.1);
+    const tooHeavy = { ...settings, kettlebellInventory: settings.kettlebellInventory.slice(1) };
+    expect(workoutCoaching(index, pair, 10, tooHeavy, null)).toMatchObject({ suggestion: null, unavailable: true });
+    expect(workoutCoaching(new Map(), pair, 10, { ...settings, kettlebellInventory: [{ weightKg: 16, quantity: 1 }] }, null))
+      .toMatchObject({ suggestion: null, unavailable: true });
+  });
+
+  it.each(["kg", "lb"] as const)("applies the exact return cap in %s for built-in and custom plans", (unit) => {
+    const custom = { ...KETTLEBELL_PLANS["kettlebell-variety"]!, id: "custom" };
+    const afterBreak = new Date(Date.now() + 21 * 86_400_000);
+    for (const plan of [...Object.values(KETTLEBELL_PLANS), custom]) {
+      const adjustment = returnAdjustment([log], plan, afterBreak)!;
+      const result = workoutCoaching(index, ex, 10, { ...settings, unit }, adjustment);
+      expect(result.suggestion?.weightKg).toBe(12.1);
+      expect(result.repTarget).toBeUndefined();
+    }
+    const small = makeLog(1, [{ exId: ex.id, feel: "easy", sets: [[1, 10]] }]);
+    const strict = workoutCoaching(buildExerciseIndex([small]), ex, 10, {
+      ...settings, unit, kettlebellInventory: [{ weightKg: 1, quantity: 1 }],
+    }, { daysAway: 20, factor: 0.8, reductionPercent: 20 });
+    expect(strict).toMatchObject({ suggestion: null, unavailable: true });
+  });
+
+  it("preserves the unrestricted recommendation when inventory is absent or empty", () => {
+    const expected = suggestProgression(index, ex, 10, settings.unit);
+    for (const kettlebellInventory of [undefined, []]) {
+      expect(workoutCoaching(index, ex, 10, { ...settings, kettlebellInventory }, null).suggestion).toEqual(expected);
     }
   });
 });

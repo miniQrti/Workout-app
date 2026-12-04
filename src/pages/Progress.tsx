@@ -136,7 +136,7 @@ function LogItem({ log }: { log: WorkoutLog }) {
   return <div className="card progress-log-item">
     <button type="button" className="progress-log-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
       <span className="progress-log-main"><strong>{log.dayName}</strong>
-        <span>{d?.toLocaleString(localeOf(lang), { dateStyle: "medium", timeStyle: "short" })} · {t("common.exercises", { count: completed })}{log.durationSecs ? ` · ${Math.round(log.durationSecs / 60)} ${t("common.min")}` : ""}</span></span>
+        <span>{d?.toLocaleString(localeOf(lang), { dateStyle: "medium", timeStyle: "short" })} · {t("common.exercises", { count: completed })}{log.durationSecs ? ` · ${Math.round(log.durationSecs / 60)} ${t("common.min")}` : ""}{log.calorieEstimate && ` · ${t("summary.active_calories")} ≈${log.calorieEstimate.activeKcal} kcal`}</span></span>
       {log.completedEarly && <Chip tone="gold">{t("progress.incomplete")}</Chip>}
       {open ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
     </button>
