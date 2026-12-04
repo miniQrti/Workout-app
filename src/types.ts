@@ -167,6 +167,7 @@ export interface CycleSettings {
 
 export interface Settings {
   profile?: PersonalProfile;
+  profileUnit?: Unit;
   kettlebellInventory?: KettlebellEntry[];
   unit: Unit;
   theme: ThemeSetting;

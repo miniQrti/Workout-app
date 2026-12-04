@@ -123,6 +123,7 @@ export function parseBackup(
     cycle: normalizeCycleSettings(source.cycle),
     customExercises,
     profile: normalizeProfile(source.profile),
+    profileUnit: isOneOf(source.profileUnit, ["kg", "lb"] as const) ? source.profileUnit : undefined,
     kettlebellInventory: normalizeInventory(source.kettlebellInventory),
   };
 
