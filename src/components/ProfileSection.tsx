@@ -2,13 +2,15 @@ import { useState } from "react";
 import { useApp } from "../store/appState";
 import { latestWeight, validAge, validBodyWeight, validHeight, weightCheckDue } from "../store/profile";
 import { parseWeightInput, fromKg } from "../lib/units";
+import type { Unit } from "../types";
 import { localeOf, useLang } from "../i18n";
 import { Button, Card, Input } from "../ui/kit";
 
 export default function ProfileSection({ reminder = false }: { reminder?: boolean }) {
   const { state, dispatch } = useApp();
   const { t, lang } = useLang();
-  const { profile, unit } = state.settings;
+  const { profile, profileUnit, unit: workoutUnit } = state.settings;
+  const unit = profileUnit ?? (lang === "de" ? "kg" : workoutUnit);
   const current = profile ?? { weights: [] };
   const last = latestWeight(profile);
   const [weight, setWeight] = useState("");
@@ -28,6 +30,15 @@ export default function ProfileSection({ reminder = false }: { reminder?: boolea
   const formatWeight = (weightKg: number) =>
     `${fromKg(weightKg, unit).toLocaleString(localeOf(lang), { maximumFractionDigits: 2 })} ${unit}`;
 
+  function changeUnit(nextUnit: Unit) {
+    if (nextUnit === unit) return;
+    if (kg !== null) setWeight(String(Number(fromKg(kg, nextUnit).toPrecision(12))));
+    if (heightEdited && heightCm !== undefined && Number.isFinite(heightCm)) {
+      setHeight(String(Number((heightCm / (nextUnit === "lb" ? 2.54 : 1)).toPrecision(12))));
+    }
+    dispatch({ type: "settings", patch: { profileUnit: nextUnit } });
+  }
+
   if (reminder && !weightCheckDue(profile)) return null;
   return (
     <Card
@@ -35,6 +46,13 @@ export default function ProfileSection({ reminder = false }: { reminder?: boolea
       subtitle={reminder ? undefined : t("profile.optional")}
     >
       <div className="settings-fields">
+        <label>
+          {t("profile.units")}
+          <select className="select" value={unit} onChange={(e) => changeUnit(e.target.value as Unit)}>
+            <option value="kg">{reminder ? "kg" : "cm / kg"}</option>
+            <option value="lb">{reminder ? "lb" : "in / lb"}</option>
+          </select>
+        </label>
         {!reminder && (
           <>
             <label>

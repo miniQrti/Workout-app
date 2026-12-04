@@ -38,6 +38,8 @@ describe("optional profile and estimates", () => {
     const defaults = defaultSettings();
     const settings = {
       ...defaults,
+      unit: "lb" as const,
+      profileUnit: "kg" as const,
       profile: { ...profile, reminderSkippedAt: second.measuredAt },
       kettlebellInventory: [{ weightKg: 12, quantity: 2 }],
       customExercises: [{
@@ -60,6 +62,7 @@ describe("optional profile and estimates", () => {
     const old = parseBackup(JSON.stringify(legacy), defaults);
     expect(old.logs).toHaveLength(1);
     expect(old.settings.profile).toBeUndefined();
+    expect(old.settings.profileUnit).toBeUndefined();
     const bad = {
       ...legacy,
       settings: { ...defaults, profile: { age: 151, weights: [null, second] }, kettlebellInventory: [{ weightKg: 20, quantity: 0 }] },

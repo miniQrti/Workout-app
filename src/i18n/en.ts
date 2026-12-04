@@ -1,4 +1,5 @@
 export const en: Record<string, string> = {
+  "profile.units": "Profile measurement units",
   "profile.title": "Personal profile",
   "profile.optional": "Optional. Saved on this device and in your backups.",
   "profile.age": "Age (years)",
